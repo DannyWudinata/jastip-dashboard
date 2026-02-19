@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jastip Final</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>JASTIP FINAL</h1>
+    <textarea id="data" rows="4" cols="50">81365245060 danny5060 tas 1 159000 dapat 50000</textarea><br>
+    <button onclick="importData()">IMPORT</button>
+    <button onclick="loadData()">REFRESH</button>
+    <div id="result"></div>
+
+    <script>
+        // ===== KONFIGURASI =====
+        const SUPABASE_URL = 'https://ntyetosvnafeuhnmljd.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50eWV0b3N2bmFmZXVsaG5tamxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MDI1MTgsImV4cCI6MjA4NzA3ODUxOH0.GwsN9AR9rHS8CNDZuC80_gN52lSl_IUa2qixuUGFynU';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function importData() {
+            const text = document.getElementById('data').value;
+            const parts = text.trim().split(/\s+/);
+            const [noHp, nama, produk, qty, harga, status, dp=0] = parts;
+            
+            const { error } = await supabase.from('customers').insert([{
+                phone: noHp,
+                name: nama,
+                products: [{ nama: produk, qty: parseInt(qty), harga: parseInt(harga), status: status, dp: parseInt(dp) }],
+                total_dp: parseInt(dp),
+                last_update: new Date().toLocaleString('id-ID')
+            }]);
+            
+            alert(error ? 'Error: '+error.message : 'Sukses!');
+            loadData();
+        }
+
+        async function loadData() {
+            const { data } = await supabase.from('customers').select('*');
+            document.getElementById('result').innerHTML = '<pre>'+JSON.stringify(data,null,2)+'</pre>';
+        }
+        
+        loadData();
+    </script>
+</body>
+</html>
